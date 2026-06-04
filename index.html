@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Golden Moving Chain</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    overflow:hidden;
+    background:#050505;
+    height:100vh;
+}
+
+/* Chain Track */
+.chain-container{
+    position:absolute;
+    top:50%;
+    left:0;
+    width:100%;
+    height:120px;
+    transform:translateY(-50%);
+    overflow:hidden;
+}
+
+/* Moving Chain */
+.chain{
+    position:absolute;
+    display:flex;
+    align-items:center;
+    height:120px;
+    animation:moveChain 10s linear infinite;
+}
+
+/* Chain Links */
+.link{
+    width:90px;
+    height:50px;
+    border:10px solid gold;
+    border-radius:30px;
+    margin-right:-15px;
+    transform:rotate(20deg);
+    background:linear-gradient(
+        135deg,
+        #fff8b0,
+        #ffd700,
+        #b8860b
+    );
+    box-shadow:
+        0 0 10px gold,
+        0 0 20px gold,
+        inset 0 0 8px rgba(255,255,255,0.7);
+}
+
+@keyframes moveChain{
+    from{
+        transform:translateX(0);
+    }
+    to{
+        transform:translateX(-50%);
+    }
+}
+
+/* Sparks */
+.spark{
+    position:absolute;
+    width:4px;
+    height:4px;
+    border-radius:50%;
+    background:gold;
+    box-shadow:
+        0 0 10px gold,
+        0 0 20px orange;
+    pointer-events:none;
+}
+</style>
+</head>
+<body>
+
+<div class="chain-container">
+    <div class="chain" id="chain"></div>
+</div>
+
+<script>
+
+// Create long chain
+const chain = document.getElementById("chain");
+
+for(let i=0;i<80;i++){
+    const link = document.createElement("div");
+    link.className = "link";
+    chain.appendChild(link);
+}
+
+// Create sparks
+function createSpark(){
+
+    const spark = document.createElement("div");
+    spark.className = "spark";
+
+    const x = Math.random() * window.innerWidth;
+    const y = window.innerHeight/2 +
+              (Math.random()*80 - 40);
+
+    spark.style.left = x + "px";
+    spark.style.top = y + "px";
+
+    document.body.appendChild(spark);
+
+    const angle = Math.random()*360;
+    const speed = Math.random()*50 + 20;
+
+    let dx = Math.cos(angle)*speed;
+    let dy = Math.sin(angle)*speed;
+
+    let opacity = 1;
+
+    const interval = setInterval(()=>{
+
+        xPos = parseFloat(spark.style.left);
+        yPos = parseFloat(spark.style.top);
+
+        spark.style.left = (xPos + dx/10) + "px";
+        spark.style.top = (yPos + dy/10) + "px";
+
+        opacity -= 0.03;
+        spark.style.opacity = opacity;
+
+        if(opacity <= 0){
+            clearInterval(interval);
+            spark.remove();
+        }
+
+    },20);
+}
+
+setInterval(createSpark, 40);
+
+</script>
+
+</body>
+</html>
